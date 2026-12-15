@@ -1,8 +1,12 @@
 # TourBench
 
+[![Tests](https://github.com/MustafaSoyy/tourbench/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MustafaSoyy/tourbench/actions/workflows/test.yml)
+
 **[Open the route laboratory ↗](https://mustafasoyy.github.io/tourbench/)** · [Solver](engine.mjs) · [Regression tests](engine.test.mjs)
 
 How far does a fast route fall short of the optimum? Move stops on a map, replay every 2-opt reversal and measure three approaches on identical coordinates.
+
+[![TourBench in Chrome](https://github.com/MustafaSoyy/MustafaSoyy/raw/refs/heads/main/tourbench.png)](https://mustafasoyy.github.io/tourbench/)
 
 ## A reproducible experiment
 
