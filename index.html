@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TourBench · Route optimization lab</title><link rel="stylesheet" href="style.css"></head>
+<body><header><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17 10 4l10 9Z"/><circle cx="4" cy="17" r="3" fill="currentColor"/><circle cx="10" cy="4" r="3" fill="currentColor"/><circle cx="20" cy="13" r="3" fill="currentColor"/></svg>TourBench</b>
+<div class="tools"><button id="edit">Edit coordinates</button><button id="csv" class="primary">Export route ↓</button></div></header>
+<main class="stack">
+<div class="row lead"><div><h1>Route laboratory</h1><p>One depot. Every stop. Compare three ways home.</p></div>
+<div class="tools"><select id="preset" aria-label="Map"><option>Harbor · 12 stops</option><option>Grid · 9 stops</option><option>District · 30 stops</option><option disabled>Custom</option></select><button id="undo">Undo</button><button id="reset">Reset</button></div></div>
+<div class="grid layout">
+<section class="card"><svg id="map" viewBox="-5 -5 110 70" role="img" aria-label="Editable tour with numbered stops"></svg>
+<div class="pad stack"><div class="row"><b id="caption"></b><div class="tools"><button id="back" aria-label="Previous step">←</button><button id="play">Replay</button><button id="next" aria-label="Next step">→</button></div></div>
+<input type="range" id="step" min="0" aria-label="2-opt improvement step">
+<small>Click to add · Drag to move · Shift-click to remove · D = depot</small></div></section>
+<aside class="card pad stack"><div class="row"><h2>Solver comparison</h2><small id="count"></small></div>
+<div id="choices"></div>
+<div class="rule stack"><div class="metrics"><div><small>Distance</small><strong id="total"></strong></div><div><small>Saved vs greedy</small><strong id="saved"></strong></div></div>
+<p id="verdict"></p><h3>Visit order</h3><div id="order"></div></div><button id="image">Download SVG map ↓</button></aside></div>
+<details class="card pad"><summary>How the comparison works</summary><p>Every route starts at D, visits each point once and returns to D. Dashed edges show the original greedy tour. Nearest neighbor chooses the closest unvisited point. 2-opt reverses segments while they shorten the route. Held–Karp checks subsets and guarantees the minimum up to 14 stops. Distance uses straight lines in grid units.</p></details>
+<dialog id="editor" class="stack"><div class="row"><h2>Edit stops</h2><button id="close">Close</button></div><p>One x,y pair per line. First row is the depot. Use 3–60 rows in the 100 × 60 grid.</p><textarea rows="10" id="coords" aria-label="Coordinates"></textarea><div role="alert" id="error"></div><button class="primary" id="apply">Update route</button></dialog>
+</main><footer>TourBench · Euclidean TSP<a href="https://github.com/MustafaSoyy/tourbench">Source &amp; tests ↗</a></footer>
+<script type="module" src="app.mjs"></script></body></html>
