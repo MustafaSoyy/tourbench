@@ -14,6 +14,10 @@ export function length(points,order){
   return order.reduce((sum,id,i)=>sum+distance(points[id],points[order[(i+1)%order.length]]),0)
 }
 export function nearest(points){
+  if (!points.length || points.length > 60 ||
+      points.some(p => !Number.isFinite(p?.x) || !Number.isFinite(p?.y) ||
+        p.x < 0 || p.x > 100 || p.y < 0 || p.y > 60))
+    throw RangeError('Expected 1–60 points within the map.')
   const todo=new Set(points.keys()), order=[0]
   todo.delete(0)
   while(todo.size){
