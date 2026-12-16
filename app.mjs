@@ -11,6 +11,15 @@ let points, solution, mode=1, index, timer, drag
 const undo=[], label=i=>i||'D'
 const current=()=>mode===1?solution.history[index]:solution.routes[mode]
 const num=v=>v.toFixed(2)
+function routeRows(){
+  let total=0
+  return [...current(),0].map((i,k,ids)=>{
+    const p=points[i],prev=points[ids[Math.max(0,k-1)]]
+    const leg=Math.hypot(p.x-prev.x,p.y-prev.y)
+    total+=leg
+    return [k,label(i),p.x,p.y,leg.toFixed(6),total.toFixed(6)].join(',')
+  }).join('\n')
+}
 function draw(){
   const route=current(),xy=i=>points[i].x+','+points[i].y
   const path=(r,color,extra='')=>'<polyline points="'+[...r,r[0]].map(xy).join(' ')+'" fill="none" stroke="'+color+'" stroke-width=".54" stroke-linejoin="round" '+extra+'/>'
@@ -34,6 +43,12 @@ function render(){
   $('total').textContent=num(cost)
   $('saved').textContent=(solution.totals[0]?100*(1-cost/solution.totals[0]):0).toFixed(1)+'%'
   $('verdict').textContent=solution.routes[2]?num(Math.max(0,cost-solution.totals[2]))+' units above the minimum.':'Exact comparison stops at 14 points to keep the page responsive.'
+  const legs=route.map((from,k)=>{
+    const to=route[(k+1)%route.length]
+    return {from,to,distance:Math.hypot(points[from].x-points[to].x,points[from].y-points[to].y)}
+  })
+  const longest=legs.reduce((a,b)=>b.distance>a.distance?b:a)
+  $('verdict').textContent+=' Longest leg: '+label(longest.from)+' → '+label(longest.to)+' · '+num(longest.distance)+' units.'
   $('caption').textContent=mode===1?'2-opt · '+index+' of '+last+' reversals':names[mode]
   $('order').innerHTML=[...route,0].map(i=>'<span>'+label(i)+'</span>').join('')
   $('step').max=last
@@ -105,6 +120,6 @@ $('apply').onclick=()=>{
   try{custom(parseStops($('coords').value));$('editor').close()}
   catch(e){$('error').textContent=e.message}
 }
-$('csv').onclick=()=>save('tour.csv','text/csv','visit,stop,x,y\n'+[...current(),0].map((i,k)=>[k,label(i),points[i].x,points[i].y].join(',')).join('\n'))
+$('csv').onclick=()=>save('tour.csv','text/csv','visit,stop,x,y,leg_distance,cumulative_distance\n'+routeRows())
 $('image').onclick=()=>save('tour.svg','image/svg+xml','<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="-5 -5 110 70">'+map.innerHTML+'</svg>')
 load(0)
