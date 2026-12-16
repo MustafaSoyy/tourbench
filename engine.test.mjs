@@ -22,3 +22,7 @@ test('compare exact solver with exhaustive permutation search',()=>{
     for(let i=1;i<s.history.length;i++)assert.ok(length(p,s.history[i])<length(p,s.history[i-1]))
   }
 })
+
+test('reject invalid coordinates supplied directly', () => {
+  assert.throws(() => solve([...box,{x:NaN,y:0}]), RangeError)
+})
