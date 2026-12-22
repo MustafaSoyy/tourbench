@@ -1,5 +1,14 @@
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+function validatePoints(points,min=1,max=60){
+  if(!Array.isArray(points)||points.length<min||points.length>max||Array.from(points).some(p=>!Number.isFinite(p?.x)||!Number.isFinite(p?.y)||p.x<0||p.x>100||p.y<0||p.y>60))
+    throw RangeError(`Expected ${min}–${max} points within the map.`)
+}
+function validateOrder(points,order){
+  if(!Array.isArray(order)||order.length!==points.length||Array.from(order).some(i=>!Number.isInteger(i)||i<0||i>=points.length)||new Set(order).size!==points.length||order[0]!==0)
+    throw RangeError('Expected a complete route starting at depot 0.')
+}
 export function parseStops(text){
+  if(typeof text!=='string')throw TypeError('Expected coordinate text.')
   const lines=text.trim().split(/\r?\n/)
   if(lines.length<3||lines.length>60)throw Error('Use 3–60 stops.')
   return lines.map((line,i)=>{
@@ -14,10 +23,7 @@ export function length(points,order){
   return order.reduce((sum,id,i)=>sum+distance(points[id],points[order[(i+1)%order.length]]),0)
 }
 export function nearest(points){
-  if (!points.length || points.length > 60 ||
-      points.some(p => !Number.isFinite(p?.x) || !Number.isFinite(p?.y) ||
-        p.x < 0 || p.x > 100 || p.y < 0 || p.y > 60))
-    throw RangeError('Expected 1–60 points within the map.')
+  validatePoints(points)
   const todo=new Set(points.keys()), order=[0]
   todo.delete(0)
   while(todo.size){
@@ -33,6 +39,8 @@ export function nearest(points){
 }
 // Only the two boundary edges change when a segment reverses.
 export function improve(points,order){
+  validatePoints(points)
+  validateOrder(points,order)
   const path=[...order],history=[path.slice()],n=path.length
   const d=(i,j)=>distance(points[path[i]],points[path[j%n]])
   let changed
@@ -50,8 +58,8 @@ export function improve(points,order){
 }
 // Bit k represents stop k+1. Each state stores the cheapest cost and previous endpoint.
 export function exact(points){
+  validatePoints(points,2,14)
   const n=points.length-1
-  if(n>13||n<1)throw RangeError('Exact solver supports 2–14 stops.')
   const size=1<<n
   const dp=new Float64Array(size*n).fill(Infinity)
   const prev=new Int8Array(size*n).fill(-1)
