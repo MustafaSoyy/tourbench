@@ -26,3 +26,11 @@ test('compare exact solver with exhaustive permutation search',()=>{
 test('reject invalid coordinates supplied directly', () => {
   assert.throws(() => solve([...box,{x:NaN,y:0}]), RangeError)
 })
+
+test('direct solvers reject invalid coordinates and routes', () => {
+  assert.throws(() => exact([{x:0,y:0},{x:NaN,y:1}]), RangeError)
+  assert.throws(() => solve(Array(3)), RangeError)
+  for (const route of [[0,1,1,3],[1,0,2,3],[0,1,2,4],[0,1,2]])
+    assert.throws(() => improve(box,route), /complete route/)
+  assert.throws(() => parseStops(null), /coordinate text/)
+})
